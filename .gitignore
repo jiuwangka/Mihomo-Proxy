@@ -1,0 +1,26 @@
+# Go build artifacts
+dist/
+build/
+/mihomo-proxy
+/mihomo-proxy.exe
+*.exe
+*.out
+*.test
+
+# Local env, editors & OS
+.env
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# Runtime data, cache & logs
+*.log
+*.tmp
+*.bak
+*.db
+/data/
+mihomo/config.yaml
+mihomo/panel_state.json
+mihomo/cache.db
+mihomo/providers/*.yaml

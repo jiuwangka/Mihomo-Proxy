@@ -1,0 +1,46 @@
+services:
+  mihomo-proxy:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: ${PROXY_IMAGE:-mihomo-proxy:latest}
+    container_name: mihomo-proxy
+    restart: unless-stopped
+    dns:
+      - 1.1.1.1
+      - 223.5.5.5
+      - 8.8.8.8
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    ports:
+      - "${WEB_BIND_IP:-127.0.0.1}:${WEB_LISTEN_PORT:-17890}:17890"
+      - "${BIND_IP:-172.17.0.1}:${LISTEN_PORT:-7890}:7890"
+      - "${BIND_IP:-172.17.0.1}:${PORT_BIND_RANGE:-10001-10050}:10001-10050"
+    volumes:
+      - ./data:/app/data
+      - ./mihomo:/app/mihomo
+    environment:
+      - LISTEN_HOST=0.0.0.0
+      - LISTEN_PORT=7890
+      - WEB_LISTEN_HOST=0.0.0.0
+      - WEB_LISTEN_PORT=17890
+      - PUBLIC_PROXY_HOST=${BIND_IP:-172.17.0.1}
+      - PUBLIC_PROXY_PORT=${LISTEN_PORT:-7890}
+      - PORT_BIND_MIN=${PORT_BIND_MIN:-10001}
+      - PORT_BIND_MAX=${PORT_BIND_MAX:-10050}
+      - MIHOMO_BIN=/mihomo
+      - MIHOMO_CONFIG_DIR=/app/mihomo
+      - MIHOMO_INTERNAL_HOST=127.0.0.1
+      - MIHOMO_INTERNAL_PORT=27890
+      - MIHOMO_API_PORT=19090
+      - MIHOMO_SECRET=${MIHOMO_SECRET:-}
+      - SUBSCRIPTION_PROXY=${SUBSCRIPTION_PROXY:-}
+      - FREE_NODES_PROXY=${FREE_NODES_PROXY:-}
+      - ADMIN_USER=${ADMIN_USER:-}
+      - ADMIN_PASS=${ADMIN_PASS:-}
+      - ADMIN_TOKEN=${ADMIN_TOKEN:-}
+      - TOTP_ISSUER=${TOTP_ISSUER:-mihomo-proxy}
+      - TRUST_PROXY=${TRUST_PROXY:-true}
+      - CORS_ALLOW_ORIGINS=${CORS_ALLOW_ORIGINS:-}
+      - FREE_NODES_MAX=${FREE_NODES_MAX:-50}
+      - LOG_LEVEL=${LOG_LEVEL:-INFO}

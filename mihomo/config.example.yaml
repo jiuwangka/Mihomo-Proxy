@@ -1,0 +1,22 @@
+# mihomo-proxy 配置模板（由 Go 网关自动管理与热重载）
+mixed-port: 27890
+allow-lan: true
+bind-address: "127.0.0.1"
+mode: rule
+log-level: info
+ipv6: false
+unified-delay: true
+tcp-concurrent: true
+external-controller: 127.0.0.1:19090
+secret: ""
+proxy-providers: {}
+proxy-groups:
+  - name: PROXY
+    type: load-balance
+    strategy: round-robin
+    proxies:
+      - DIRECT
+    exclude-filter: '(?i)剩余流量|剩余|重置|套餐到期|到期|过期|欠费|流量提醒|距离下次|官网|客服|邮箱|联系|公告|通知|订阅更新|无法连接'
+listeners: []
+rules:
+  - MATCH,PROXY

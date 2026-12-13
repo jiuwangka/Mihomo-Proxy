@@ -1,0 +1,14 @@
+.git/
+.github/
+.env
+data/
+dist/
+docs/
+mihomo/
+deploy/
+README.md
+LICENSE
+CONTRIBUTING.md
+*.exe
+*.db
+/mihomo-proxy

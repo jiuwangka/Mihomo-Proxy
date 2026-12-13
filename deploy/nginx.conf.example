@@ -1,0 +1,57 @@
+# Hardened Nginx HTTPS reverse proxy for Mihomo-Proxy Web Console (port 17890)
+# Place under /etc/nginx/conf.d/mihomo-proxy.conf and replace proxy.example.com.
+# Remember: keep BIND_IP=172.17.0.1, WEB_BIND_IP=127.0.0.1, and block 7890/17890/10001-10050 on public firewall!
+
+limit_req_zone $binary_remote_addr zone=mihomo_auth_limit:10m rate=5r/m;
+
+server {
+    listen 80;
+    server_name proxy.example.com;
+    server_tokens off;
+    return 301 https://$host$request_uri;
+}
+
+server {
+    listen 443 ssl http2;
+    server_name proxy.example.com;
+    server_tokens off;
+
+    ssl_certificate     /etc/letsencrypt/live/proxy.example.com/fullchain.pem;
+    ssl_certificate_key /etc/letsencrypt/live/proxy.example.com/privkey.pem;
+    ssl_protocols       TLSv1.2 TLSv1.3;
+    ssl_prefer_server_ciphers on;
+
+    add_header Strict-Transport-Security "max-age=31536000; includeSubDomains" always;
+
+    client_max_body_size 4m;
+
+    # Optional: restrict admin panel to fixed IP(s) if you have a static IP or WireGuard VPN:
+    # allow 203.0.113.10;
+    # deny all;
+
+    # Strict rate-limiting ONLY on credential-submission endpoints (never block /api/auth/status)
+    location ~ ^/api/auth/(login|login/2fa|setup)$ {
+        limit_req zone=mihomo_auth_limit burst=10 nodelay;
+        limit_req_status 429;
+
+        proxy_pass http://127.0.0.1:17890;
+        proxy_http_version 1.1;
+        proxy_set_header Host              $host;
+        proxy_set_header X-Real-IP         $remote_addr;
+        proxy_set_header X-Forwarded-For   $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Host  $host;
+        proxy_set_header X-Forwarded-Proto $scheme;
+        proxy_read_timeout 60s;
+    }
+
+    location / {
+        proxy_pass http://127.0.0.1:17890;
+        proxy_http_version 1.1;
+        proxy_set_header Host              $host;
+        proxy_set_header X-Real-IP         $remote_addr;
+        proxy_set_header X-Forwarded-For   $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Host  $host;
+        proxy_set_header X-Forwarded-Proto $scheme;
+        proxy_read_timeout 120s;
+    }
+}

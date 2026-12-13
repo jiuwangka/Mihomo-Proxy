@@ -1,0 +1,24 @@
+[Unit]
+Description=Mihomo-Proxy Go IP Proxy Gateway & Web Console
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+WorkingDirectory=/home/docker/mihomo-proxy
+EnvironmentFile=-/home/docker/mihomo-proxy/.env
+Environment=LISTEN_HOST=127.0.0.1
+Environment=LISTEN_PORT=7890
+Environment=WEB_LISTEN_HOST=127.0.0.1
+Environment=WEB_LISTEN_PORT=17890
+Environment=MIHOMO_BIN=/usr/local/bin/mihomo
+Environment=MIHOMO_CONFIG_DIR=/home/docker/mihomo-proxy/mihomo
+Environment=MIHOMO_INTERNAL_PORT=27890
+Environment=DATA_DIR=/home/docker/mihomo-proxy/data
+ExecStart=/home/docker/mihomo-proxy/mihomo-proxy
+Restart=always
+RestartSec=3
+LimitNOFILE=65536
+
+[Install]
+WantedBy=multi-user.target
